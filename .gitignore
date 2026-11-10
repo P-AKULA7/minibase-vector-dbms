@@ -1,0 +1,7 @@
+*.class
+*.db
+.DS_Store
+javaminibase/out/
+javaminibase/files.txt
+javaminibase/baseline-classes/
+typescript
