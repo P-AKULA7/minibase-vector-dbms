@@ -228,7 +228,9 @@ public final class VectorSort extends Iterator implements GlobalConst {
         arena.sort();
         Heapfile run = createRun();
         byte[] tupleBytes = new byte[tupleSize];
-        for (int i = 0; i < arena.count; i++) {
+        // Only the first k rows of a sorted run can reach a top-k answer.
+        int keep = limit > 0 ? Math.min(arena.count, limit) : arena.count;
+        for (int i = 0; i < keep; i++) {
             System.arraycopy(arena.page(i), arena.offset(i) + KEY_BYTES,
                     tupleBytes, 0, tupleSize);
             run.insertRecord(tupleBytes);
@@ -246,9 +248,11 @@ public final class VectorSort extends Iterator implements GlobalConst {
                 cursors.add(cursor);
                 if (cursor.advance()) queue.add(cursor);
             }
-            while (!queue.isEmpty()) {
+            long written = 0;
+            while (!queue.isEmpty() && (limit == 0 || written < limit)) {
                 RunCursor cursor = queue.remove();
                 output.insertRecord(cursor.current.getTupleByteArray());
+                written++;
                 if (cursor.advance()) queue.add(cursor);
             }
         } finally {

@@ -24,6 +24,7 @@ public class BTFileScan  extends IndexFileScan
   RID curRid;       // position in current leaf; note: this is 
                              // the RID of the key/RID pair within the
                              // leaf page.                                    
+  boolean modified = false; // set by delete_current; clean pages are not rewritten
   boolean didfirst;        // false only before getNext is called
   boolean deletedcurrent;  // true after deleteCurrent is called (read
                            // by get_next, written by deleteCurrent).
@@ -62,7 +63,7 @@ public class BTFileScan  extends IndexFileScan
 
       while ( entry == null ) {
          nextpage = leafPage.getNextPage();
-         SystemDefs.JavabaseBM.unpinPage(leafPage.getCurPage(), true);
+         SystemDefs.JavabaseBM.unpinPage(leafPage.getCurPage(), modified);
 	 if (nextpage.pid == INVALID_PAGE) {
 	    leafPage = null;
 	    return null;
@@ -114,6 +115,7 @@ public class BTFileScan  extends IndexFileScan
       leafPage=bfile.findRunStart(entry.key, curRid);
       
       deletedcurrent = true;
+      modified = true;
       return;
     }
     catch (Exception e) {
@@ -146,7 +148,7 @@ public class BTFileScan  extends IndexFileScan
             bufmgr.PageUnpinnedException,bufmgr.HashEntryNotFoundException   
   { 
      if (leafPage != null) {
-         SystemDefs.JavabaseBM.unpinPage(leafPage.getCurPage(), true);
+         SystemDefs.JavabaseBM.unpinPage(leafPage.getCurPage(), modified);
      } 
      leafPage=null;
   }
