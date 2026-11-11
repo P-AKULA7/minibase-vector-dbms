@@ -14,6 +14,8 @@ import global.*;
 
 class DBDriver extends TestDriver implements GlobalConst {
 
+  // Cross one allocation-map page at any configured MiniBase page size.
+  private static final int TEST_DB_PAGES = MAX_SPACE * Byte.SIZE + 1;
   private PageId runStart = new PageId();
   private boolean OK = true;
   private boolean FAIL = false;
@@ -85,7 +87,7 @@ class DBDriver extends TestDriver implements GlobalConst {
   
   protected boolean test1 () {
 
-    SystemDefs sysdef = new SystemDefs( dbpath, 8193,  100, "Clock" );
+    SystemDefs sysdef = new SystemDefs( dbpath, TEST_DB_PAGES,  100, "Clock" );
 
     System.out.print("\n  Test 1 creates a new database and does " + 
 		       "some tests of normal operations:\n");
@@ -443,7 +445,7 @@ class DBDriver extends TestDriver implements GlobalConst {
       System.out.print ("  - Try to allocate a run of pages that's too long \n");
       try {
         pgid = new PageId();
-	SystemDefs.JavabaseDB.allocate_page( pgid,9000 ); 
+	SystemDefs.JavabaseDB.allocate_page( pgid, TEST_DB_PAGES + 1 );
       }
       catch (java.io.IOException e){
 	System.err.println(" IOerror: " + e);
@@ -532,8 +534,7 @@ class DBDriver extends TestDriver implements GlobalConst {
     
     // We create a new database that's big enough to require 2 pages to hold
     // its space map.
-    int bits_per_page = MAX_SPACE * 8;
-    int dbsize = bits_per_page + 1;
+    int dbsize = TEST_DB_PAGES;
 
     PageId pgid = new PageId(0);
 
