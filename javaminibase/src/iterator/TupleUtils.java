@@ -13,8 +13,9 @@ public class TupleUtils
 {
   
   /**
-   * This function compares a tuple with another tuple in respective field, and
-   *  returns:
+   * This function compares a tuple with another tuple in respective field.
+   * Vector fields return the Euclidean distance truncated to an integer;
+   * scalar fields return:
    *
    *    0        if the two are equal,
    *    1        if the tuple is greater,
@@ -28,7 +29,8 @@ public class TupleUtils
    *@exception UnknowAttrType don't know the attribute type
    *@exception IOException some I/O fault
    *@exception TupleUtilsException exception from this class
-   *@return   0        if the two are equal,
+   *@return integer Euclidean distance for vectors; for scalar fields,
+   *          0        if the two are equal,
    *          1        if the tuple is greater,
    *         -1        if the tuple is smaller,                              
    */
@@ -45,6 +47,16 @@ public class TupleUtils
       
       switch (fldType.attrType) 
 	{
+	case AttrType.attrVector100D:
+	  try {
+	    long squared = t1.get100DVectFld(t1_fld_no)
+	        .squaredDistanceTo(t2.get100DVectFld(t2_fld_no));
+	    // The largest legal distance is 200,000, so this fits in an int.
+	    // PredEval and VectorSort retain exact squared-distance comparisons.
+	    return (int) Math.sqrt(squared);
+	  } catch (FieldNumberOutOfBoundException e) {
+	    throw new TupleUtilsException(e, "Invalid vector field in tuple comparison");
+	  }
 	case AttrType.attrInteger:                // Compare two integers.
 	  try {
 	    t1_i = t1.getIntFld(t1_fld_no);
@@ -96,7 +108,8 @@ public class TupleUtils
    *@param    t1        one tuple
    *@param    value     another tuple.
    *@param    t1_fld_no the field numbers in the tuples to be compared.  
-   *@return   0        if the two are equal,
+   *@return integer Euclidean distance for vectors; for scalar fields,
+   *          0        if the two are equal,
    *          1        if the tuple is greater,
    *         -1        if the tuple is smaller,  
    *@exception UnknowAttrType don't know the attribute type   
@@ -177,6 +190,13 @@ public class TupleUtils
       
       switch (fldType.attrType)
 	{
+	case AttrType.attrVector100D:
+	  try {
+	    value.set100DVectFld(fld_no, tuple.get100DVectFld(fld_no));
+	  } catch (FieldNumberOutOfBoundException e) {
+	    throw new TupleUtilsException(e, "Invalid vector field in tuple copy");
+	  }
+	  break;
 	case AttrType.attrInteger:
 	  try {
 	    value.setIntFld(fld_no, tuple.getIntFld(fld_no));

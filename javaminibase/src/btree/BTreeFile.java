@@ -59,6 +59,7 @@ public class BTreeFile extends IndexFile
   
   private BTreeHeaderPage headerPage;
   private  PageId  headerPageId;
+  private boolean headerDirty;
   private String  dbname;  
   
   /**
@@ -230,6 +231,7 @@ public class BTreeFile extends IndexFile
 	  headerPage.set_maxKeySize(keysize);
 	  headerPage.set_deleteFashion( delete_fashion );
 	  headerPage.setType(NodeType.BTHEAD);
+	  headerDirty = true;
 	}
       else {
 	headerPage = new BTreeHeaderPage( headerPageId );  
@@ -252,8 +254,9 @@ public class BTreeFile extends IndexFile
            ReplacerException
     {
       if ( headerPage!=null) {
-	SystemDefs.JavabaseBM.unpinPage(headerPageId, true);
+	SystemDefs.JavabaseBM.unpinPage(headerPageId, headerDirty);
 	headerPage=null;
+        headerDirty=false;
       }  
     }
   
@@ -330,6 +333,7 @@ public class BTreeFile extends IndexFile
       
       old_data = headerPage.get_rootId();
       header.set_rootId( newRoot);
+      headerDirty = true;
       
       // clock in dirty bit to bm so our dtor needn't have to worry about it
       unpinPage(headerPageId, true /* = DIRTY */ );
