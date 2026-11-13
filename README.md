@@ -1,35 +1,51 @@
-# MiniBase Vector DBMS (CSE 510)
+# MiniBase Vector DBMS
 
-A vector database built on MiniBase: a 100-dimensional vector type, top-k sort,
-an LSH-forest index (range and nearest-neighbor scans), index nested-loop and
-distance joins, and a database shell with batch create/insert/delete/query.
+A Java MiniBase extension for storing 100-dimensional integer vectors and running exact range queries, exact top-K search, and approximate nearest-neighbor search through a persistent LSH forest. It also supports distance joins and batch updates that maintain registered indexes.
 
 ## Requirements
-Java 17 or newer (tested on Java 21). Linux or macOS.
+
+Use a JDK with Java 17 or newer and Bash on macOS or Linux. The project uses 4 KiB database pages. Python 3.9 or newer runs the benchmarks.
 
 ## Build and test
-```
-cd javaminibase
-./build.sh        # compiles into javaminibase/out
-./run_tests.sh    # runs all tests; ends with "ALL TESTS PASSED"
+
+From the repository root:
+
+```bash
+bash javaminibase/build.sh
+bash javaminibase/run_tests.sh
 ```
 
-## Layout (javaminibase/src)
-- `global`, `diskmgr`, `bufmgr`, `heap`, `btree`: core MiniBase (page counters are in `diskmgr/PCounter`)
-- `LSHFIndex`: LSH-forest index file and scans
-- `index`: RSIndexScan, NNIndexScan
-- `iterator`: Sort (top-k), INLJoins and other operators
-- `commands`: batch insert, query, database shell, distance join
-- `tests`: test programs
+The build writes to `javaminibase/out`. The test suite covers vector storage, distance predicates, sorting, index scans, joins, persistence, and page I/O.
 
-## Team workflow
-Never commit directly to `main`. Create a branch, push it, open a pull request.
-```
-git checkout -b my-feature
-git push -u origin my-feature
+## Try the example
+
+From the repository root after building:
+
+```bash
+cd javaminibase/src
+db="$(mktemp -d)/demo.db"
+java -cp ../out commands.BatchInsert 4 3 examples/rows.txt "$db"
+java -cp ../out commands.Query "$db" examples/top2.q N 8
+java -cp ../out commands.Query "$db" examples/top2.q Y 8
 ```
 
-## TODO
-- Performance experiments (at least 5 sets) with graphs and formulas
-- More tests plus scripts
-- One consolidated technical report
+Both example queries return IDs 3 and 2 in that order, followed by page read and write counts. `N` selects the exact heap path. `Y` requests the index. Indexed NN with positive K can miss true neighbors. Both range paths use an exact distance check.
+
+For named tables, index creation, and batch updates, start the shell from `javaminibase/src` with `java -cp ../out commands.DatabaseShell`. Sample data and queries are under `javaminibase/src/examples/`.
+
+## Experiments
+
+The five experiment sets cover table size, LSH settings, result size, buffer budgets, and joins and maintenance. Run this from the repository root after building:
+
+```bash
+python3 experiments/run_experiments.py --set 1 --profile quick
+```
+
+Use `--profile standard` for the full workload. Set `--set` to 1 through 5 to select a workload. See [the experiment instructions](experiments/README.md) for the verification and measurement methods.
+
+## Source layout
+
+- `javaminibase/src/global`, `heap`, `diskmgr`, and `bufmgr` manage storage and page I/O.
+- `javaminibase/src/LSHFIndex` and `btree` implement the indexes.
+- `javaminibase/src/index` and `iterator` implement scans, sorting, and joins.
+- `javaminibase/src/commands`, `tests`, and `examples` contain interfaces, tests, and sample inputs.
