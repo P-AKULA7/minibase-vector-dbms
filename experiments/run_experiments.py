@@ -38,7 +38,7 @@ BUILD_FRAMES, PAGE_BYTES, BUCKET_WIDTH = 512, 4096, 10000
 
 FIELDS = [
     "set", "profile", "distribution", "n", "left_n", "right_n", "data_seed",
-    "h", "layers", "hash_seed", "bucket_width", "buffer_pages", "page_bytes",
+    "h", "layers", "hash_seed", "bucket_width", "candidate_multiplier", "buffer_pages", "page_bytes",
     "cache", "operation", "query_kind", "mode", "stage", "query_id", "repeat",
     "k", "radius", "selectivity", "outer_k", "update_fraction", "update_rows",
     "rows", "expected_rows", "reads", "writes", "io_total", "elapsed_ms",
@@ -48,7 +48,7 @@ FIELDS = [
 ]
 GROUP_FIELDS = [
     "set", "profile", "distribution", "n", "left_n", "right_n", "data_seed",
-    "h", "layers", "hash_seed", "bucket_width", "buffer_pages", "page_bytes",
+    "h", "layers", "hash_seed", "bucket_width", "candidate_multiplier", "buffer_pages", "page_bytes",
     "cache", "operation", "query_kind", "mode", "stage", "k", "selectivity",
     "outer_k", "update_fraction", "update_rows",
 ]
@@ -139,6 +139,7 @@ class Runner:
                              data_seed=args.data_seed, python=sys.version, platform=platform.platform(),
                              cpu_count=os.cpu_count(), build_frames=BUILD_FRAMES,
                              query_frames=DEFAULT_FRAMES, java_heap=args.heap,
+                             candidate_multiplier=args.candidate_multiplier,
                              inputs={}, source_sha256=self.source_hashes())
         try:
             revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.repo,
@@ -168,6 +169,7 @@ class Runner:
         self.sequence += 1
         log = self.out / "logs" / ("%05d_%s.log" % (self.sequence, args[0]))
         command = [self.args.java, "-Xmx" + self.args.heap, "-Dfile.encoding=UTF-8",
+                   "-Dminibase.lsh.candidates.per.result=" + str(self.args.candidate_multiplier),
                    "-cp", str(self.classes), "commands.ExperimentBench", *map(str, args)]
         start = time.monotonic()
         try:
@@ -196,7 +198,8 @@ class Runner:
 
     def record(self, set_number, context, metrics, log, quality=None):
         entry = dict(set=set_number, profile=self.args.profile, data_seed=self.args.data_seed,
-                     bucket_width=BUCKET_WIDTH, checked=True, **context)
+                     bucket_width=BUCKET_WIDTH, candidate_multiplier=self.args.candidate_multiplier,
+                     checked=True, **context)
         entry.update(metrics)
         if quality:
             entry.update(quality)
@@ -496,11 +499,14 @@ def main():
     parser.add_argument("--output", help="New output directory; existing directories are never overwritten")
     parser.add_argument("--java", default="java", help="Java executable")
     parser.add_argument("--heap", default="512m", help="Per-JVM heap limit; recorded in metadata")
+    parser.add_argument("--candidate-multiplier", type=int, default=4,
+                        help="Target NN candidates as a multiple of K (default: 4)")
     parser.add_argument("--timeout", type=int, default=600, help="Timeout in seconds per Java operation")
     parser.add_argument("--keep-databases", action="store_true", help="Retain generated sparse database files for inspection")
     args = parser.parse_args()
-    if any(value is not None and value < 1 for value in (args.queries, args.repeats)) or args.timeout < 1:
-        parser.error("queries, repeats, and timeout must be positive")
+    if any(value is not None and value < 1 for value in (args.queries, args.repeats)) \
+            or args.timeout < 1 or args.candidate_multiplier < 1:
+        parser.error("queries, repeats, timeout, and candidate multiplier must be positive")
     try:
         Runner(args).run()
     except Exception as error:
