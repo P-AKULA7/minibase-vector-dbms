@@ -34,7 +34,12 @@ public final class LSHFFile implements GlobalConst {
     private static final int VECTOR_BYTES = Vector100Dtype.DIMENSIONS * Short.BYTES;
     private static final int VECTOR_CHARS = (VECTOR_BYTES * 8 + 5) / 6;
     private static final int RID_CHARS = 16;
-    private static final long CANDIDATES_PER_RESULT = 4;
+    /**
+     * Target candidate multiplier for approximate nearest-neighbor search.
+     * The default preserves the original 4K policy. Experiments can override
+     * it without changing stored index contents.
+     */
+    private static final long CANDIDATES_PER_RESULT = candidateMultiplier();
     private static final int KEY_OVERHEAD = 2 + VECTOR_CHARS + RID_CHARS;
     private static final int MAX_KEY_BYTES =
             (Math.min(MINIBASE_PAGESIZE, MAX_SPACE) - HFPage.DPFIXED) / 2
@@ -42,6 +47,15 @@ public final class LSHFFile implements GlobalConst {
     private static final HexFormat HEX = HexFormat.of();
     private static final Base64.Encoder ENCODER = Base64.getUrlEncoder().withoutPadding();
     private static final Base64.Decoder DECODER = Base64.getUrlDecoder();
+
+    private static long candidateMultiplier() {
+        long value = Long.getLong("minibase.lsh.candidates.per.result", 4L);
+        if (value < 1) {
+            throw new IllegalArgumentException(
+                    "minibase.lsh.candidates.per.result must be positive");
+        }
+        return value;
+    }
 
     private final DB database;
     private final String catalogName;
