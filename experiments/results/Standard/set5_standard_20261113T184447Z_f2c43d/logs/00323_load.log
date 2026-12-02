@@ -1,0 +1,3 @@
+Replacer: Clock
+
+BENCH	{"warmups":0,"operation":"load","buffer_pages":512,"page_bytes":4096,"rows":10000,"reads":3,"writes":564,"io_total":567,"elapsed_ms":526.8635,"allocated_before":7,"allocated_after":568,"allocated_delta":561,"candidates":-1,"prefix_depth":-1,"initial_runs":-1,"merge_passes":-1}

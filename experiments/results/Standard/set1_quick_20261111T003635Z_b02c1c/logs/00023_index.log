@@ -1,0 +1,3 @@
+Replacer: Clock
+
+BENCH	{"index_name":"bench_Points","h":4,"layers":3,"hash_seed":510,"bucket_width":10000,"warmups":0,"operation":"index","buffer_pages":512,"page_bytes":4096,"rows":2500,"reads":1786,"writes":2559,"io_total":4345,"elapsed_ms":302.539958,"allocated_before":145,"allocated_after":1142,"allocated_delta":997,"candidates":-1,"prefix_depth":-1,"initial_runs":-1,"merge_passes":-1}

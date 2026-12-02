@@ -1,0 +1,182 @@
+=== VectorFoundationTest
+PASS vector validation and byte conversion
+PASS tuple layout and field access
+PASS distance calculations and ordering
+PASS vector comparison operators
+Replacer: Clock
+
+PASS heap storage, range scans, and vector projection
+ALL FOUNDATION CHECKS PASSED (177 assertions)
+=== LSHForestTest
+Replacer: Clock
+
+PASS exact range boundaries, multiple buckets, and large radii
+PASS indexed top 5 matches exact Sort, 64 of 606 candidates, prefix depth 4
+PASS prefix widening to depth 2
+PASS K=0, K beyond row count, and early scan cleanup
+PASS insertion retry, deletion by RID, and re-insertion
+Replacer: Clock
+
+PASS indexed top 5 matches exact Sort, 64 of 605 candidates, prefix depth 4
+PASS prefix widening to depth 2
+PASS K=0, K beyond row count, and early scan cleanup
+PASS database close/reopen and persisted hashes
+ALL LSH FOREST CHECKS PASSED (20093 assertions)
+=== VectorTopKTest
+Replacer: Clock
+
+PASS K values, changed targets, descending order, ties, and empty input
+PASS 1200-row oracle comparison with B=8, initialRuns=36, mergePasses=6
+PASS early close, repeated close, input failure, and subsequent query
+Replacer: Clock
+
+PASS K values, changed targets, descending order, ties, and empty input
+PASS 1200-row oracle comparison with B=12, initialRuns=12, mergePasses=2
+PASS early close, repeated close, input failure, and subsequent query
+ALL VECTOR TOP-K CHECKS PASSED (265728 assertions)
+=== VectorIndexScanTest
+Replacer: Clock
+
+PASS inclusive range, row predicates, and reordered mixed-field projection
+PASS selective top 3 and record-ID tie-breaking
+PASS filters before K, fewer than K matches, and exact K=0 ordering
+PASS early close and measured query reads/writes
+PASS stale RIDs, mismatched vectors, and missing relation cleanup
+Replacer: Clock
+
+PASS page counters, cached page hit, and late RID lookup (2 reads)
+ALL VECTOR INDEX SCAN CHECKS PASSED (1588 assertions)
+=== VectorJoinTest
+PASS Range and NN shell joins, boundary matches, index fallback, and vector projection
+Replacer: Clock
+
+PASS scalar B+ tree joins, duplicates, filters, key encodings, and cleanup
+PASS multi-pass outer sort and indexed join share eight buffer pages
+ALL JOIN CHECKS PASSED (44 assertions)
+=== VectorCommandsTest
+PASS load, persistent schema after reopen, and exact/indexed range
+PASS top-K, ties, K=0, and two indexed vector columns
+PASS rejected inputs, preserved database, and empty-table queries
+PASS 1,200 rows ranked with 8 pages against an independent ordering
+ALL VECTOR COMMAND CHECKS PASSED (56 assertions)
+=== ManagedDatabaseTest
+PASS named tables, five indexes, batch insert/delete, and close
+PASS persisted updates, exact/indexed Range and NN, Sort, and scalar filters
+PASS invalid batches preserve data and indexes
+Replacer: Clock
+
+Replacer: Clock
+
+PASS multi-page index cleanup releases every allocated page
+ALL MANAGED DATABASE CHECKS PASSED (49 assertions)
+=== VectorCompatibilityTest
+PASS required vector comparison APIs, independent distance oracle, and exact predicates
+Replacer: Clock
+
+Replacer: Clock
+
+PASS 4096-byte pages and persisted rows larger than 1024 bytes
+Replacer: Clock
+
+PASS full, bounded, empty, and early-close B-tree scans: zero page writes
+Replacer: Clock
+
+Replacer: Clock
+
+PASS scan deletion persists and writes only the modified leaf
+Replacer: Clock
+
+Replacer: Clock
+
+Replacer: Clock
+
+PASS index creation, root deletion, and root re-creation persist across reopen
+ALL COMPATIBILITY CHECKS PASSED (6246 assertions)
+=== DBTest
+
+Running Disk Space Management tests....
+
+Replacer: Clock
+
+
+  Test 1 creates a new database and does some tests of normal operations:
+  - Add some file entries
+  - Allocate a run of pages
+  - Write something on some of them
+  - Deallocate the rest of them
+  Test 1 completed successfully.
+
+  Test 2 opens the database created in test 1 and does some further tests:
+  - Delete some of the file entries
+  - Look up file entries that should still be there
+  - Read stuff back from pages we wrote in test 1
+  Test 2 completed successfully.
+
+  Test 3 tests for some error conditions:
+  - Look up a deleted file entry
+**** Looking up a deleted file entry
+  --> Failed as expected 
+
+  - Try to delete a deleted entry again
+**** Delete a deleted file entry again
+  --> Failed as expected 
+
+  - Try to delete a nonexistent file entry
+**** Deleting a nonexistent file entry
+  --> Failed as expected 
+
+  - Look up a nonexistent file entry
+**** Looking up a nonexistent file entry
+  --> Failed as expected 
+
+  - Try to add a file entry that's already there
+**** Adding a duplicate file entry
+  --> Failed as expected 
+
+  - Try to add a file entry whose name is too long
+**** Adding a file entry with too long a name
+  --> Failed as expected 
+
+  - Try to allocate a run of pages that's too long 
+**** Allocating a run that's too long
+  --> Failed as expected 
+
+  - Try to allocate a negative run of pages 
+**** Allocating a negative run
+  --> Failed as expected 
+
+  - Try to deallocate a negative run of pages 
+**** Deallocating a negative run
+  --> Failed as expected 
+
+  Test 3 completed successfully.
+
+  Test 4 tests some boundary conditions.
+    (These tests are very implementation-specific.)
+  - Make sure no pages are pinned
+  - Allocate all pages remaining after DB overhead is accounted for
+  - Attempt to allocate one more page
+**** Allocating one additional page
+  --> Failed as expected 
+
+  - Free some of the allocated pages
+  - Allocate some of the just-freed pages
+  - Free two continued run of the allocated pages
+  - Allocate back number of pages equal to the just freed pages
+
+  - Add enough file entries that the directory must surpass a page
+  - Make sure that the directory has taken up an extra page: try to
+    allocate more pages than should be available
+**** Allocating more pages than are now available
+   --> Failed as expected 
+
+  - At this point, all pages should be claimed.  Try to allocateone more.
+**** Allocating one more page than there is
+   --> Failed as expected 
+
+  - Free the last two pages: this tests a boundary condition in the space map.
+  Test 4 completed successfully.
+
+...Disk Space Management tests completely successfully.
+
+ALL TESTS PASSED

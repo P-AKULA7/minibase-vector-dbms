@@ -1,0 +1,1 @@
+BENCH	{"operation":"info","page_bytes":4096,"page_array_bytes":4096,"java_version":"23.0.2","max_heap_bytes":536870912,"bucket_width":10000}

@@ -1,0 +1,13 @@
+Replacer: Clock
+
+BENCH	{"warmups":0,"operation":"query","buffer_pages":32,"page_bytes":4096,"rows":10,"reads":77,"writes":8,"io_total":85,"elapsed_ms":44.350792,"allocated_before":460,"allocated_after":460,"allocated_delta":0,"candidates":40,"prefix_depth":3,"initial_runs":-1,"merge_passes":-1}
+RESULT	457
+RESULT	895
+RESULT	379
+RESULT	989
+RESULT	389
+RESULT	945
+RESULT	711
+RESULT	217
+RESULT	334
+RESULT	165

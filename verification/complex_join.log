@@ -1,0 +1,9 @@
+Replacer: Clock
+
+Replacer: Clock
+
+HEAP_LATE_FILTERS PAIRS=[2,10, 2,30] READS=8 WRITES=0
+Replacer: Clock
+
+PUSHED_LSH PAIRS=[2,10, 2,30] READS=14 WRITES=0
+PASS: four predicates, alternate plans, expected pairs, and buffer cleanup
