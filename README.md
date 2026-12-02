@@ -179,3 +179,25 @@ NN observations from all four runs.
 
 The database and experiment runner make no LLM calls. There are no
 experimental LLM prompts or model-service dependencies.
+
+## Complex join validation
+
+After building, run from the project root:
+
+```bash
+mkdir -p verification/join-classes
+
+javac -cp javaminibase/out \
+  -d verification/join-classes \
+  experiments/validation/ComplexPredicateShowcase.java
+
+java -cp "verification/join-classes:javaminibase/out" \
+  commands.ComplexPredicateShowcase \
+  javaminibase/src/examples/rows.txt \
+  javaminibase/src/examples/joins/right.txt
+```
+
+This combines a distance join, a left-side range condition,
+equality on the left ID, and inequality on the right ID.
+Both plans return pairs (2,10) and (2,30). The reference run
+records 8 heap reads, 14 indexed reads, zero writes, and PASS.
