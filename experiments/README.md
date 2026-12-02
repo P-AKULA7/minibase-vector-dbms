@@ -24,7 +24,6 @@ The benchmark adds no replacement engine files.
 From your repository root, with the ZIP in Downloads:
 
 ```bash
-unzip -o ~/Downloads/MiniBase_Experiments.zip
 cd javaminibase
 ./build.sh
 cd ..
@@ -229,6 +228,4 @@ git commit -m "Add five reproducible vector database experiment sets"
 git push -u origin experiments/vector-benchmarks
 ```
 
-Graphs and the report are intentionally left for the next stage, after collecting
-your measurements. This package supplies the generator, runner, independent
-checks, and CSV outputs needed for that stage.
+
